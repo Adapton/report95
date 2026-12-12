@@ -1,0 +1,15 @@
+[package]
+name = "report95"
+version = "0.1.0"
+edition = "2021"
+description = "Hazel report 95: a lazy incremental merge sort in salsa and in adapton-rs, measured the same way"
+license = "Apache-2.0"
+repository = "https://github.com/Adapton/report95"
+publish = false
+
+[dependencies]
+adapton-rs = "0.1.1"
+salsa = "0.28.7"
+
+[profile.release]
+debug = 1

@@ -1,0 +1,23 @@
+name: CI
+# Both programs agree with a sort from scratch after every kept removal, at every demand, in adapton-rs's performance
+# and history modes; clippy clean.
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --all-targets --release -- -D warnings
+      - run: cargo test --release
+      - name: The same, in adapton-rs's history mode
+        run: cargo test --release
+        env:
+          ADAPTON_HISTORY: "1"
+      - name: The search over small inputs that found adapton-rs 0.1.0's bug
+        run: cargo run --release --example search_small_inputs | tee search.txt && ! grep -q wrong search.txt

@@ -1,0 +1,61 @@
+name: Report 95's measurements
+# The sweeps (tools/run.py) on a GitHub runner, then the page of plots and tables (tools/render.py), uploaded as an
+# artifact and published to this repository's Pages. The discussion is Hazel report 95's, written apart from this.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sizes:
+        description: 'sizes, comma separated'
+        default: '50000,100000'
+      ks:
+        description: 'the K sweep levels, comma separated'
+        default: '6,8,10,12,14'
+      rounds:
+        description: 'rounds'
+        default: '3'
+      count:
+        description: 'kept removals per run'
+        default: '30'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: report
+  cancel-in-progress: false
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: The sweeps, and the page
+        run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)' || true
+          python3 tools/run.py --sizes "${{ inputs.sizes || '50000,100000' }}" --ks "${{ inputs.ks || '6,8,10,12,14' }}" --rounds "${{ inputs.rounds || '3' }}" --count "${{ inputs.count || '30' }}"
+      - name: Every result checked and right
+        run: |
+          python3 - <<'PY'
+          import glob, json
+          bad = [f for f in glob.glob("out/data/*.jsonl") for l in open(f) if l.startswith("{") and not json.loads(l)["ok"]]
+          print(len(bad), "wrong rows"); raise SystemExit(1 if bad else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report95-out
+          path: out
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  pages:
+    needs: measure
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
