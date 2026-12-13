@@ -6,6 +6,11 @@ sort in two Rust systems for incremental computing, [salsa](https://github.com/s
 removals): a chunked merge sort with the balanced cut whose output is a lazy stream of sorted chunks, a *demand* that
 says how much of that stream a program needs, and one removal from the input as each edit, kept.
 
+> **To measure it again on today's adapton-rs, use [`tools/report95`](https://github.com/Adapton/adapton-rs/tree/main/tools/report95)
+> in Adapton/adapton-rs**, the same code depending on the crate by path; its CI checks the programs on every push and its
+> `reports.yml` runs these sweeps. This repository keeps the code and data behind the report's first version
+> (adapton-rs 0.1.3 from crates.io).
+
 This repository makes the plots and tables, nothing else: CI runs the sweeps and publishes them to this repository's
 Pages. The discussion is the report's, written from them.
 
