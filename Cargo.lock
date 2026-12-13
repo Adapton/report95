@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "adapton-rs"
-version = "0.1.1"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f21369aa446c71015a3251b30b94af8f4f598c38e7a7f4c039dd6080604d104"
+checksum = "6208c7da2948e8ee4edbe602ce6b89b88bb77a0ee70d4e518c5396b25a0a2a64"
 dependencies = [
  "im-rc",
 ]
